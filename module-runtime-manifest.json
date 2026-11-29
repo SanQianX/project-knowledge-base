@@ -3,17 +3,17 @@
   "productFiles": {
     "resources/ui/index.html": "34ef64addaa129a1207e3cc3ada6ee707f70d7a48b0b6da104f2c66dc5852cf6",
     "resources/ui/knowledge-panel.html": "dfd85f15759472252d797853263e9da0054b251c56bb9ccdc8a75e6301334ca8",
-    "resources/ui/product.js": "dacc2a699bf601e8fee8bbfb6ff39ee7c9af76f2f95e59448c838543defeeff1",
+    "resources/ui/product.js": "9cdc210f6e1793ecf3b8b2e676c1eaf0e7a69206fe683f0d762d359e84a0a505",
     "resources/ui/live-client.js": "0d81fa894c629bb839e1931fc3c5ebad4d831aae8232d6ce8c0f542e9e3559e8",
-    "resources/ui/product.css": "141afe2a8e7897beabcec311cb5defca974bfd7b0b19a782bfe2da82f94c024d",
+    "resources/ui/product.css": "5c0f8b0278b24ab80ab3ac8a81de0f8aeb2267093aeea33ee622e19aaa04a03f",
     "resources/ui/favicon.svg": "c48be946b224112ebb0238b44263f7a61bda31e531afa895c2e9801c0ff24f32",
     "plugins/project-knowledge/hooks/claude.json": "d61510327e3e1facbb4c645228e9f50cad05a88b33d80c4c22e5ba9f8b9f5359",
     "plugins/project-knowledge/hooks/codex.json": "216e03c07295606ef6ebb2c4f669ad0d790b5e7c4f3f34600488033db75e4239",
     "plugins/project-knowledge/scripts/context-hook.cjs": "289cf8c0f9e3baea3789f53f6878c8248f630ed64453119f18ccb64919e1b22b",
     "plugins/project-knowledge/scripts/mcp-launcher.cjs": "c9235eaf722ad011ce42d7a8416a77bef8e2a65e174f27b3d183f4b8f811f293",
-    "plugins/project-knowledge/.claude-plugin/plugin.json": "b842b7b7fc263e356149b24de207df2a90fe99998570c52df9b89ac99032e4b8",
-    "plugins/project-knowledge/.codex-plugin/plugin.json": "3402d3c53d25d631d00763ba7769dabf38ab2044588c9f556a25175f1df17cdf",
-    "plugins/project-knowledge/.mcp.json": "a5d79f3a6204e1c15295960ff4691e753c7c8dd7a384779451f81905dfb5435e",
+    "plugins/project-knowledge/.claude-plugin/plugin.json": "9907f806766481783a77f48bc83cdc9b3f4708e0bca579ad5d1fa1d6ec7f1300",
+    "plugins/project-knowledge/.codex-plugin/plugin.json": "00d215c5301d975ee600178974c151584c3e9d3bc7740e49166d67abd4eebba3",
+    "plugins/project-knowledge/.mcp.json": "667a89a294d47ca3673fd22967b3bb4def92bf0223fc936b2e59c6050fc24266",
     "resources/ui/version-info.js": "01a82217b031de54b80d6c7974da9c70888c4c90a046bd4248a808f7989ddce7",
     "resources/ui/version-info.css": "209fad8e42b661f72d2aba3280e1ca47768b5cefb776fe5459538d34fbad120f"
   },
@@ -268,11 +268,11 @@
     "engine": {
       "name": "@sanqianx/ai-coding-knowledge-engine",
       "installName": "@sanqianx/ai-coding-knowledge-engine",
-      "version": "0.4.8",
+      "version": "0.4.9",
       "files": {
         "LICENSE": "c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7",
         "README.md": "de2bb345c3760ec493558ca35342e6cb3305a4c74be1394792f1d993c7337f12",
-        "package.json": "53f6b6c2cfab230fe013bbd3a4e3ad1f7027b5fe3c9344d3884fcf88d62a367a",
+        "package.json": "d80e3ea6bce925569f961abb28540ac63391e7861e4077a5ab832e07a8d40def",
         "src/agent-members.js": "4da00e8d68258b332d899070f1996ce465dacafffb1eaf0658d579984f263e2e",
         "src/analysis-contract.js": "633edde34ef0ac1b4473d1afd1b583052bd218d3e8771cf1b9852bcee0ae4db8",
         "src/analysis-failures.js": "eb1e5a476b1e3e3c87dfd9955707c85151707799883595bcb5e9cc3e26a991c4",
@@ -280,7 +280,7 @@
         "src/analysis-worker.js": "a0bae40784c690ac68a174cb6d98fbb21dbdb69becfd27eee316ba17de544de9",
         "src/bin.js": "22208907431d0f3a971a669c7e5eb44b3b7af9bbb36fd7ba17c3b90c4288bd70",
         "src/bridge-client.js": "ae0dba21e4286694bcd9e064ca36564ec997969ae1eb1ce4f8a6665e447cbffe",
-        "src/context.js": "5aa992a9bc2beed35080b4e8f37caddacd74c3d3f74737879ab4f02c6c9c3e8a",
+        "src/context.js": "1f24b9764a178463ec8cebb69251dde3ee046cc2c30ce1c1a4f853b0ecb8d916",
         "src/coordinator.js": "7fc5550158cfa3b73e8653d8bd3bfb03f446918232ca0c11eeb86a7910cbadd0",
         "src/diagnostics.js": "f7b516ace61a1e9faaa6876930b9e2e258499a25857d1203f4e53d28bfd0fa1a",
         "src/headless-analyzer.js": "22eb74bd952ab55eeed35594838dc929f3bde03fee9b103e975c0cdb2357fb6f",
@@ -318,12 +318,12 @@
         "ui/app.js": "e9ecb0125d5f2a8bb30a58c4d278fe0737ee2540ecfb065f97f453495cfc792d",
         "ui/index.html": "ce3565cfefd4838b11d37a91a906ef26ca5a1834844fe3f7c897b56851a3c418",
         "src/agentic-context/adaptive-turns.js": "6a4b90a9a0ea68aef1398c1e55c9d1cba9309b5ffeaba6ff38b44977f779dfdc",
-        "src/agentic-context/context-agent.js": "dabdf29816b0f388501167042566770fe94f8977e233681fa62f66bc42fed668",
-        "src/agentic-context/model.js": "5f8bc7fe6874cfe2fb00998d1fe6aab6d4e72d7a2184297110be964c1c9553f9",
-        "src/agentic-context/pack.js": "8e6706621671066f9d03455da35e12e7197c35f5ed75273510f4c5f5576b2ef4",
-        "src/agentic-context/retrieval-tools.js": "c76481f5d16199f868f9654a795c8c7bdba3a13e853a1d3263d4121956f08b13",
+        "src/agentic-context/context-agent.js": "a1378a6edac022349b78b9353a3e086d7f7b1a1fa67449715555e030eb1cca0b",
+        "src/agentic-context/model.js": "1d2b4eb2716a3de7e07789d425e3db6523246a0b542d2948f7f04e6808baf72d",
+        "src/agentic-context/pack.js": "11c7b18710b5020046053192bf1abd0006e292eddad0466787a671df01b64a42",
+        "src/agentic-context/retrieval-tools.js": "7373150ebb218f45e75fb709cc3a50c8f11b11c516830da1b53b44327e30e148",
         "src/runtime/abort-signal.js": "3074fe9a4fffccceb2f98ce84d47d5ba83fcbfb3a931b1a3c28a8fa8a3c70ac6",
-        "src/agentic-context/answer.js": "ab24716dea0f797db2f59e0c1d1d30f4940ebfe8fec03596b498e4fab7b91967"
+        "src/agentic-context/answer.js": "0a89c1ec6020c18de993048e4b1f689c0eeec4095e0037a12a8fd2f10232d6b1"
       }
     },
     "workflow": {

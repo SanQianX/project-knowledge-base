@@ -26,7 +26,7 @@
     candidates: { items: [], total: 0, cursors: [null], page: 0, projectFilter: null, loading: false, epoch: 0 },
     projects: [], projectsPage: { q: '', domain: '', items: [], total: 0, cursors: [null], page: 0, loading: false, epoch: 0, detail: null },
     detailGroups: { detail: null, epoch: 0 },
-    search: { q: '', draft: '', projectId: '', scope: 'brain', type: 'all', mode: 'fast', pack: null, done: false, results: [], page: 0, loading: false, epoch: 0 },
+    search: { q: '', draft: '', projectId: '', scope: 'brain', type: 'all', mode: 'fast', pack: null, done: false, results: [], page: 0, loading: false, epoch: 0, request: null },
     activityFilter: 'all', activityTab: 'updates', activityProject: null, activityBefore: null, activityPage: null, runDetails: new Map(),
     pendingOpenRun: '',
     teamSummary: { data: null, error: null, loading: false, epoch: 0 },
@@ -60,13 +60,14 @@
   let registryStream = null, registryReceipt = null, registryRefreshTimer;
   let toastUndo = null;
   async function api(url, options = {}) {
-    const { allowNotReady, timeoutMs = (options.method || 'GET') === 'GET' && !url.includes('pick-folder') ? 8000 : 0, ...init } = options;
+    const { allowNotReady, signal, timeoutMs = (options.method || 'GET') === 'GET' && !url.includes('pick-folder') ? 8000 : 0, ...init } = options;
     if (init.body && typeof init.body !== 'string') init.body = JSON.stringify(init.body);
     if (init.body) init.headers = { 'Content-Type': 'application/json', ...init.headers };
     const controller = new AbortController();
     const timer = timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
-      const response = await fetch(url, { ...init, signal: controller.signal });
+      const requestSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
+      const response = await fetch(url, { ...init, signal: requestSignal });
       const data = await response.json();
       if (!response.ok || data.ok === false && !allowNotReady) throw Object.assign(new Error(data.error?.message || data.message || (typeof data.error === 'string' ? data.error : `请求失败 (${response.status})`)), { code: data.error?.code || data.error, operationId: data.error?.operationId || response.headers.get('X-Operation-Id') || '' });
       return data;
@@ -675,9 +676,8 @@
   function searchSourceButton(kind, index, text, className, label) {
     return `<button type="button" class="${className}" data-action="search-pack-source" data-kind="${kind}" data-index="${index}"${label ? ` aria-label="${esc(label)}"` : ''}>${text}</button>`;
   }
-  function renderSearchPack(pack, type) {
-    const status = { ready: '已找到相关背景', partial: '证据不完整', degraded: '已降级', no_reliable_match: '没有可靠匹配' }[pack.packStatus] || '已返回';
-    const heading = pack.mode === 'agentic' ? '智能检索' : '确定性检索';
+  function renderSearchPack(pack, type, query) {
+    const heading = pack.mode === 'agentic' ? '智能检索' : '快速检索';
     // Which recall took part. A file fallback means the vector service could
     // not be used for this scope at all.
     const backend = pack.status === 'file-fallback' ? '文件检索' : pack.backend === 'hybrid+markdown-truth' ? '向量+词法' : pack.backend ? '仅词法' : '';
@@ -696,15 +696,18 @@
     const facts = pack.facts || [];
     const numbers = new Map(facts.map((fact, index) => [fact.id, index]));
     const points = (pack.answer?.points || []).filter(point => point.evidenceIds?.length && point.evidenceIds.every(id => numbers.has(id)));
-    const reason = reasons[pack.degraded];
+    const status = points.length ? (pack.answer.partial ? '已找到部分答案' : '已找到答案')
+      : { ready: '已找到相关资料', partial: '已找到相关资料', degraded: '基础检索结果', no_reliable_match: '暂无可靠匹配' }[pack.packStatus];
+    const providerStatus = pack.budget?.unusableReplies?.findLast(reply => reply.error === pack.degraded)?.providerStatus;
+    const reason = pack.degraded === 'model-failed' && Number.isInteger(providerStatus)
+      ? `检索模型请求失败（服务商 HTTP ${providerStatus}）。` : reasons[pack.degraded];
     const answer = points.length ? `<section class="search-answer" aria-label="检索回答"><h2>回答</h2><ul>${points.map(point => {
       const sources = point.evidenceIds.map(id => {
         const index = numbers.get(id);
         return searchSourceButton('fact', index, `[${index + 1}]`, 'search-citation', `查看来源 ${index + 1} ${searchTitle(facts[index])}`);
       }).join('');
       return `<li><span>${esc(point.text)}</span>${sources}</li>`;
-    }).join('')}</ul>${pack.answer.partial ? '<p class="muted">这些结论来自已核实的资料，可能还有遗漏。</p>' : ''}</section>`
-      : facts.length ? '<p class="muted">本次仅展示核对过的来源，点击标题可查看原文。</p>' : '';
+    }).join('')}</ul></section>` : '';
     const sourceRows = facts.map((fact, index) => {
       const source = [fact.spaceId?.startsWith('project:') ? projectName(fact.projectId) : fact.spaceId?.startsWith('domain:') ? '领域知识' : '共享知识', fact.entryId,
         fact.commitSha ? `提交 ${fact.commitSha.slice(0, 8)}` : ''].filter(Boolean).join(' / ');
@@ -712,23 +715,27 @@
     }).join('');
     const memories = (pack.memories || []).map((item, index) => `<article class="result-row">${searchSourceButton('memory', index,
       `<b>${esc(searchTitle(item))}</b><small>${esc(clamp2(item.text))}</small>`, 'reference')}<small>${item.policy === 'always' ? '强制约束' : '适用记忆'}</small></article>`).join('');
-    const gaps = (pack.knowledgeGaps || []).map(gap => `<li>${esc(gap.message)}</li>`).join('');
+    const gaps = (pack.knowledgeGaps || [])
+      .filter(gap => type === 'memory' || (gap.code !== 'incomplete-constraints'
+        && (gap.code !== 'missing-knowledge' || !points.length && !(pack.degraded && facts.length))))
+      .map(gap => `<li>${esc(gap.message)}</li>`).join('');
     const conflicts = pack.conflictingEvidence?.length ? '<p>部分资料与当前要求可能冲突，请核对来源。</p>' : '';
     const omitted = pack.omittedMemoryIds?.length ? `<p>${esc(pack.omittedMemoryIds.join(', '))}</p>` : '';
     // The first query of the first round is the question itself; what follows
     // is what the plan step split it into.
     const rounds = (pack.searchTrace?.rounds || []).filter(round => round && Array.isArray(round.queries));
-    const trace = type === 'memory' || !rounds.length ? '' : `<section class="search-trace" aria-label="检索过程"><h2>检索过程</h2><ol>${rounds.map((round, index) => {
-      const keywords = round.queries.slice(index ? 0 : 1).map(query => `<span class="search-query">${esc(query)}</span>`).join('');
+    const trace = type === 'memory' || !rounds.length ? '' : `<details class="search-trace"><summary>检索过程</summary><ol>${rounds.map((round, index) => {
+      const startsWithQuestion = index === 0 && round.queries[0] === query;
+      const keywords = round.queries.slice(startsWithQuestion ? 1 : 0).map(query => `<span class="search-query">${esc(query)}</span>`).join('');
       const reads = Number.isFinite(round.reads) && round.reads ? `<span class="search-reads">读取 ${round.reads} 段</span>` : '';
       const found = `${index ? '新增' : '命中'} ${Number.isFinite(round.newDocuments) ? round.newDocuments : 0} 篇`;
-      return `<li><b>第 ${index + 1} 轮</b><div>${index ? '' : '<span class="search-query is-question">原问题</span>'}${keywords}${reads}</div><small>${found}</small></li>`;
-    }).join('')}</ol></section>`;
-    return `<p class="muted">${heading} · ${status} · ${pack.budget?.rounds || 0} 轮 · ${(pack.durationMs / 1000).toFixed(1)} 秒${backend ? ` · ${backend}` : ''}</p>
-      ${reason ? `<p class="muted">${esc(reason)}</p>` : ''}${type === 'memory' ? '' : trace}${answer}
+      return `<li><b>第 ${index + 1} 轮</b><div>${startsWithQuestion ? '<span class="search-query is-question">原问题</span>' : ''}${keywords}${reads}</div><small>${found}</small></li>`;
+    }).join('')}</ol></details>`;
+    return `<p class="muted">${heading}${status ? ` · ${status}` : ''} · ${pack.budget?.rounds || 0} 轮 · ${(pack.durationMs / 1000).toFixed(1)} 秒${backend ? ` · ${backend}` : ''}</p>
+      ${answer}${reason ? `<p class="muted">${esc(reason)}</p>` : ''}
       ${type !== 'memory' && sourceRows ? `<section class="search-sources" aria-label="知识来源"><h2>知识来源</h2>${sourceRows}</section>` : ''}
       ${type !== 'knowledge' && memories ? `<section class="search-sources" aria-label="相关记忆"><h2>相关记忆</h2>${memories}</section>` : ''}
-      ${gaps ? `<ul>${gaps}</ul>` : ''}${conflicts}${omitted}`;
+      ${gaps ? `<ul>${gaps}</ul>` : ''}${conflicts}${omitted}${trace}`;
   }
   function renderSearch() {
     const search = state.search;
@@ -736,7 +743,7 @@
     const typeOptions = [['all', '知识与记忆'], ['knowledge', '项目知识'], ['memory', '长期记忆']].map(([id, name]) => `<option value="${id}" ${search.type === id ? 'selected' : ''}>${name}</option>`).join('');
     let resultsHtml = '<div class="empty small-empty">输入关键词，查找已保存的项目知识和长期记忆。</div>';
     if (search.done && search.pack) {
-      resultsHtml = renderSearchPack(search.pack, search.type);
+      resultsHtml = renderSearchPack(search.pack, search.type, search.q);
     } else if (search.done) {
       const filtered = search.results.map((row, index) => ({ row, index })).filter(({ row }) => search.type === 'all' || (search.type === 'memory') === Boolean(row.memoryId));
       const pageRows = filtered.slice(search.page * 8, (search.page + 1) * 8).map(({ row: r, index }) => `<article class="result-row"><button class="reference" data-action="search-detail" data-index="${index}"><b>${esc(r.title)}</b><small>${esc(clamp2(r.snippet || r.chunk_text || '').slice(0, 180))}</small></button><small>${r.memoryId ? '长期记忆' : `${esc(projectName(r.scope_project_id || r.projectId))}${r.commitSha ? ` · commit ${esc(r.commitSha.slice(0, 8))}` : ''}`}</small></article>`).join('');
@@ -761,7 +768,9 @@
   }
   async function runSearch(formData) {
     const search = state.search;
-    search.q = String(formData.get('query') || '').trim();
+    const query = String(formData.get('query') || '').trim();
+    if (!query) { toast('请输入检索关键词。'); return; }
+    search.q = query;
     search.draft = search.q;
     search.projectId = String(formData.get('project') || '');
     search.type = String(formData.get('type') || 'all');
@@ -769,19 +778,27 @@
     search.mode = formData.get('mode') === 'deep' ? 'deep' : 'fast';
     search.pack = null;
     search.page = 0;
-    if (!search.q) { toast('请输入检索关键词。'); return; }
     const epoch = ++search.epoch;
+    search.request?.abort();
+    const request = new AbortController();
+    search.request = request;
     search.loading = true; search.done = false;
     renderSearch();
     try {
-      const body = { query: search.q, scope: search.scope, limit: 30 };
-      if (search.projectId) body.projectId = search.projectId;
-      else if (state.projectId && search.scope !== 'brain') body.projectId = state.projectId;
       const deep = search.mode === 'deep';
-      if (deep && !body.projectId) body.projectId = state.projectId;
-      if (deep && !body.projectId) throw new Error('智能检索需要选择项目。');
+      const wholeBrain = !search.projectId && search.scope === 'brain';
+      const project = activeProject();
+      // The engine resolves brain and domain scopes through a project it knows.
+      const brainProjects = wholeBrain ? state.projects.filter(p => p.brainId === state.brain.id && p.modules?.engine?.registered) : [];
+      const anchor = brainProjects.find(p => p.projectId === project?.projectId) || brainProjects[0] || project;
+      const projectId = search.projectId || anchor?.projectId;
+      if (!projectId) throw new Error('请先登记一个项目。');
+      const body = { query, scope: search.scope, limit: 30, projectId };
+      if (wholeBrain && !deep) body.intent = 'search';
       if (deep && search.type !== 'memory') body.answer = true;
-      const result = await api(deep ? '/api/engine/context/agentic' : '/api/engine/search', { method: 'POST', body, timeoutMs: deep ? 126000 : 15000 });
+      const result = await api(deep ? '/api/engine/context/agentic' : '/api/engine/search', {
+        method: 'POST', body, timeoutMs: deep ? 126000 : 15000, signal: request.signal,
+      });
       if (epoch !== search.epoch) return;
       search.results = result.results || [];
       if (deep) search.pack = result;
@@ -790,7 +807,12 @@
       if (epoch !== search.epoch) return;
       search.results = []; search.done = true;
       toast('检索失败：' + error.message);
-    } finally { if (epoch === search.epoch) search.loading = false; }
+    } finally {
+      if (epoch === search.epoch) {
+        search.loading = false;
+        search.request = null;
+      }
+    }
     renderSearch();
   }
   // ============ 活动记录 ============
