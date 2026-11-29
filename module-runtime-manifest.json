@@ -11,9 +11,9 @@
     "plugins/project-knowledge/hooks/codex.json": "216e03c07295606ef6ebb2c4f669ad0d790b5e7c4f3f34600488033db75e4239",
     "plugins/project-knowledge/scripts/context-hook.cjs": "289cf8c0f9e3baea3789f53f6878c8248f630ed64453119f18ccb64919e1b22b",
     "plugins/project-knowledge/scripts/mcp-launcher.cjs": "c9235eaf722ad011ce42d7a8416a77bef8e2a65e174f27b3d183f4b8f811f293",
-    "plugins/project-knowledge/.claude-plugin/plugin.json": "9907f806766481783a77f48bc83cdc9b3f4708e0bca579ad5d1fa1d6ec7f1300",
-    "plugins/project-knowledge/.codex-plugin/plugin.json": "00d215c5301d975ee600178974c151584c3e9d3bc7740e49166d67abd4eebba3",
-    "plugins/project-knowledge/.mcp.json": "667a89a294d47ca3673fd22967b3bb4def92bf0223fc936b2e59c6050fc24266",
+    "plugins/project-knowledge/.claude-plugin/plugin.json": "37f67dde2154251ebcd9412bf6cfd4da9a38926075ec2a5355488de23a0ff09a",
+    "plugins/project-knowledge/.codex-plugin/plugin.json": "b773b8d137cee095c6d80788ef5c77e026a5b10f8a68413ccaefb5723bc6a6d0",
+    "plugins/project-knowledge/.mcp.json": "c7363dda5e52f40e95c963e2525bf94531cb512324206d9a7a7a427e291e350b",
     "resources/ui/version-info.js": "01a82217b031de54b80d6c7974da9c70888c4c90a046bd4248a808f7989ddce7",
     "resources/ui/version-info.css": "209fad8e42b661f72d2aba3280e1ca47768b5cefb776fe5459538d34fbad120f"
   },
