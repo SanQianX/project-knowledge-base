@@ -329,12 +329,12 @@
     "workflow": {
       "name": "@sanqianx/ai-coding-workflow",
       "installName": "@sanqianx/ai-coding-workflow",
-      "version": "0.4.8",
+      "version": "0.4.9",
       "files": {
         "LICENSE": "c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7",
-        "README.md": "c49bc129526db656766e96e1b4135e74ca625b572e435c527f67d2464e298d89",
-        "docs/contract.md": "0d244b0be81fba069738ad26d4c44cf25767e54239f7f81b3057956f1c1dc2bd",
-        "package.json": "2e0ab3b2097d7e6eb47c44443e379ea49e7dbe741842f89aee81e77bcd43dcb2",
+        "README.md": "3bdfa127dc59ffc238ff395e10462c5d1e8fad03a9b4bd08598a8a538e964b9d",
+        "docs/contract.md": "542bcb75645ec5f91f18e09d782d67f3ed4996b149164b256d8040096a872e44",
+        "package.json": "cc7ee920cb70f91944c339ffb52f9a1d7ff7f7ae2662c5647ff7f3361c3ef228",
         "src/bin.js": "1feb264c5f2df3302846d604a3a58c51d991d3736ee46c31d658e50978946618",
         "src/checks.js": "adffca98f9717a23bc6a611ecc387b15626b187a2e37a65cb658ac917cf3b1bb",
         "src/consumer.js": "0f25dcda53d25f82a8c83e637cb3de64e9e5b5014a74531383c8244c094d5500",
@@ -342,8 +342,8 @@
         "src/domain.js": "2edd3170002a592fc17f09456074b3c3c7d48dcd608efb64e9e76b314cd9a361",
         "src/errors.js": "1868330aa021b3dba5e92061dbb41e15a94f4cb0746f870c49aac4bf6119d708",
         "src/identity.js": "50d0c03a1b6a68cb0ad00f5293106d08f0aec51148edd98f52e177b3dc34c85a",
-        "src/maintenance-config.js": "a094a7c3868f5f390a6117311bfe4686e4878b521c94674be3b3cc9df9171f33",
-        "src/maintenance-runner.js": "dc94aa019c0780aa8c1b4e5bf8495a4161ecf4a1c05558c4aa1d7f2fba6f4eaf",
+        "src/maintenance-config.js": "97c2950b60049e20e13474a17378a62aa0f53cdeb811a28c73d67cd367e68c87",
+        "src/maintenance-runner.js": "86ef2655a6f9d0e45838424ee5e3add1b8c7b98ec1203ca7af6e71e979c7a52b",
         "src/maintenance.js": "cb39afd69659a6ba1569a909a4a44a62e3740f47a90997ff202afff5bf6cfc7c",
         "src/review-native.js": "47ca1ba2c424116bcdce66526d1bafb90f560b945f8b4fd58a6732e252aa7a7f",
         "src/server.js": "d44290d12f10df4c6f2e54797c9ad4325ca12d717c2686348bbd58e95b37bf5c",
@@ -351,11 +351,13 @@
         "src/store.js": "c7000e7c96c3cbd3f4c433807b838279cd0cd2f61af9dae52afc80c9e7e93a1b",
         "src/tasks.js": "95a043d7c9a25cb266a9ec7f21b8502dc96e13b441b0e4c884c4f91996f558ed",
         "ui/app.css": "69e43b35e6c4b546f078baf63ce44abfe9d0fbfab83caa0fe78e3b55d5e0f1d6",
-        "ui/app.js": "ef8d470209e0d5d642e53545b0f8b16a9720c4d36bf6f0be0f6531d84159a5e0",
+        "ui/app.js": "31ebf1788affc1b5114199300afe5a31c4b8d189d049e4c552f4d8c1276914a1",
         "ui/index.html": "0eefc46d87ab44a4d62ca970021b8c2e7b42b536ebc5e0c76948aa2ee173aaff",
         "src/maintenance-registry.js": "d40facfbc8a85a68323924187a2bd4bbaa6084b8ba69c5e0f073c135facaf4fc",
-        "src/maintenance-agent-files.js": "35ccb1f4fdab6dae2bffb90ea5e24e0a921ef856f250506a440be6d9fe1739c0",
-        "src/maintenance-agent.js": "9639949007d566d381ce42b17d6cf16ba5dbe584669f5dbe08301e78cb2ff42a"
+        "src/maintenance-agent-files.js": "8c268c521f2b67dddce64e5787323d9dacc039cd931109cfaaf959a89d6d3a49",
+        "src/maintenance-agent.js": "b6cfd79dd6cd5c905de529da0aaa3acceb63e3373a8ec934c3aae3f3bfc0df0b",
+        "src/maintenance-errors.js": "0313c7bae755c383ba84339b14cd235f50a86deb15da7a251a71e431616e8611",
+        "src/maintenance-landing.js": "cd9021571a92acd9d2088a18e088b49dbeb8df1e9c3b7462035df165ae14a2b9"
       }
     }
   }
