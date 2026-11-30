@@ -329,12 +329,12 @@
     "workflow": {
       "name": "@sanqianx/ai-coding-workflow",
       "installName": "@sanqianx/ai-coding-workflow",
-      "version": "0.4.11",
+      "version": "0.4.12",
       "files": {
         "LICENSE": "c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7",
         "README.md": "3bdfa127dc59ffc238ff395e10462c5d1e8fad03a9b4bd08598a8a538e964b9d",
-        "docs/contract.md": "132986da75b10554e0151c74cb6b1ee7e7e95cb262217324e32f3ab2d37214eb",
-        "package.json": "f7b1723498df07c88ca4376890364e69ee5bed2d8562e0abb99bcd1873a7f1c0",
+        "docs/contract.md": "493c8f4710bef38a7108097805ff1df1da5d04b8da80cce4374625812aa8ad5a",
+        "package.json": "b1a0e199a729eaffae54a562bfe85519e7867e779f89beb18e475f2249f240a6",
         "src/bin.js": "1feb264c5f2df3302846d604a3a58c51d991d3736ee46c31d658e50978946618",
         "src/checks.js": "795b906ae640ebe39cb8255f4d16c41c2c6c114af803a3d241b2dc7e3c61c968",
         "src/consumer.js": "0f25dcda53d25f82a8c83e637cb3de64e9e5b5014a74531383c8244c094d5500",
@@ -355,7 +355,7 @@
         "ui/index.html": "0eefc46d87ab44a4d62ca970021b8c2e7b42b536ebc5e0c76948aa2ee173aaff",
         "src/maintenance-registry.js": "d40facfbc8a85a68323924187a2bd4bbaa6084b8ba69c5e0f073c135facaf4fc",
         "src/maintenance-agent-files.js": "a43de4c21bcaef4207d5089e4f440623619a9bb7f5f99dde1039bda5705b8278",
-        "src/maintenance-agent.js": "e0132443aa8d67e46a573570d109fb358ccd99417946d33500ff96d51460d259",
+        "src/maintenance-agent.js": "e2566983e05a9750b5cb1db4e700bacffcf5b8efd7e5dfddc6723c9d32f41275",
         "src/maintenance-errors.js": "0313c7bae755c383ba84339b14cd235f50a86deb15da7a251a71e431616e8611",
         "src/maintenance-landing.js": "cd9021571a92acd9d2088a18e088b49dbeb8df1e9c3b7462035df165ae14a2b9"
       }
