@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 // 迁移说明（五页简化 UI，静态契约解析部分）：
-// - 开始工作页包含 Workbench iframe 和模型供应商管理入口。
+// - 开始工作页只包含 Workbench iframe；模型供应商管理由工作台模型菜单和系统抽屉进入。
 // - 检索页不再内嵌 vectorHub：#vectorFrame 已删除，改为断言 #view-search
 //   存在、产品走服务端检索（/api/engine/search）且 HTML 不再含 vectorFrame。
 // - 导航结构：每个主要页面有一个入口。
@@ -81,7 +81,7 @@ const runner = require('../src/integrations/claude-cli-runner');
     const html = fs.readFileSync(path.join(ROOT, 'resources', 'ui', 'index.html'), 'utf8');
     const app = fs.readFileSync(path.join(ROOT, 'resources', 'ui', 'product.js'), 'utf8');
     // T2: 内嵌终端取代旧 workbench 聊天面板 —— 壳经 kb:* 协议与会话/事件交互。
-    assert(html.includes('id="view-work"') && html.includes('id="workFrame"') && html.includes('id="workProviders"'));
+    assert(html.includes('id="view-work"') && html.includes('id="workFrame"'));
     const nav = /<nav aria-label="主要导航">([\s\S]*?)<\/nav>/.exec(html);
     assert(nav, 'the navigation block exists');
     const navViews = [...nav[1].matchAll(/data-view="([a-z]+)"/g)].map(match => match[1]);

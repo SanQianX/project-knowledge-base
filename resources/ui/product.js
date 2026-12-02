@@ -1997,7 +1997,9 @@
       toast('正在打开模型供应商管理…');
     }
   }
-  on('workProviders', 'click', openWorkbenchProviders);
+  // 模型供应商管理只保留系统抽屉这一个入口：工作台对话框的模型菜单里已有“管理模型”，页内不再重复放按钮。
+  // Provider management keeps the system drawer as its one shell entry: the workbench model menu already has
+  // "manage models", so the page no longer carries a second button for it.
   on('configureProviders', 'click', openWorkbenchProviders);
   on('saveMaintenance', 'click', async () => { await api('/api/terminal/maintenance-default', { method: 'PUT', body: { profileId: $('maintenanceModel').value || null } }); const result = await api('/api/modules/configure', { method: 'POST', body: {} }); $('configurationStatus').textContent = result.configuration.model ? '后台默认模型已保存并同步；被阻塞的维护任务会自动继续。' : '配置已保存，后台运行配置尚未同步，请检查模块连接。'; await loadOverview(true); });
   on('saveAgenticContext', 'click', saveAgenticContext);

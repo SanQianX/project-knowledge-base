@@ -20,14 +20,19 @@ assert.deepEqual(navOrder, primaryViews, 'the primary navigation order is fixed'
 // an iframe mount plus the /workflow-ui/ proxy, and nothing else in shell UI.
 assert.match(html, /<section[^>]*id="view-team"[^>]*>\s*<div class="frame-container"><iframe id="workflowFrame"/, 'team view is a module iframe mount');
 assert.match(script, /workflow: \{ id: 'workflowFrame', url: '\/workflow-ui\/\?embed=1&apiBase=\/api\/workflow'/, 'the team frame targets the workflow-ui proxy');
-assert.match(html, /<section class="view module-view" id="view-work">[\s\S]*?id="workProviders"[\s\S]*?<iframe id="workFrame"/, 'Start Work contains its provider shortcut and iframe');
+// 开始工作只挂工作台：模型供应商管理由工作台模型菜单里的“管理模型”和系统抽屉进入，页内不再放第二个按钮。
+// Start Work only mounts the Workbench: provider management is reached from the Workbench model menu and the
+// system drawer, and the page carries no second button for it.
+assert.match(html, /<section class="view module-view" id="view-work">\s*<div class="frame-container" id="workLayout"><iframe id="workFrame"/, 'Start Work is the Workbench iframe mount');
+assert.ok(!html.includes('id="workProviders"'), 'Start Work carries no duplicate provider management button');
 assert.match(script, /terminal: \{ id: 'workFrame'[^}]*view: 'work'/, 'the Workbench frame belongs to Start Work');
 assert.match(script, /if \(view === 'work'\) initializeFrame\('terminal'\)/, 'Start Work lazily loads Workbench');
 assert.match(script, /on\('openSystem', 'click', openSystem\)/, 'the system drawer opens from the sidebar');
 assert.match(script, /function openWorkbenchProviders\(\)[\s\S]*?setView\('work'\)[\s\S]*?kb:open-settings/, 'provider management opens Workbench settings in the visible page');
-for (const trigger of ['workProviders', 'configureProviders']) assert.ok(script.includes("on('" + trigger + "', 'click', openWorkbenchProviders)"));
+assert.ok(script.includes("on('configureProviders', 'click', openWorkbenchProviders)"), 'the system drawer is the one shell entry to provider management');
+assert.ok(!script.includes("on('workProviders'"), 'no page button is bound to provider management');
 assert.match(html, /<select\b[^>]*id="projectSelect"[^>]*\bdisabled\b/, 'project selection is disabled until the initial registry snapshot has loaded');
-for (const id of ['workFrame', 'workProviders', 'bridgeFrame', 'engineFrame', 'importDialog', 'importCode', 'importKnowledge', 'importDomain', 'setupImportRoot', 'createDomain', 'logsDialog', 'systemDrawer', 'openSystem', 'configureProviders', 'repairWiring', 'appDialog', 'unbindDialog', 'referenceDialog', 'copyReference']) assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1);
+for (const id of ['workFrame', 'bridgeFrame', 'engineFrame', 'importDialog', 'importCode', 'importKnowledge', 'importDomain', 'setupImportRoot', 'createDomain', 'logsDialog', 'systemDrawer', 'openSystem', 'configureProviders', 'repairWiring', 'appDialog', 'unbindDialog', 'referenceDialog', 'copyReference']) assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1);
 // Legacy one-frame-per-surface elements must not come back.
 for (const gone of ['vectorFrame', 'projectTree', 'projectDetail']) assert.ok(!html.includes(`id="${gone}"`), `#${gone} was removed with the five-page UI`);
 assert.ok(html.includes('data-action="import"') && html.includes('不分析全部历史'));

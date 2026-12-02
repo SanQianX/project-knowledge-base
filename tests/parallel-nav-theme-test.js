@@ -76,7 +76,8 @@ async function main() {
     // NAV-002 expected 2: a ready frame receives kb:theme.
     // The embedded modules are readied one after another; each frame has to
     // be ready (the shell only talks to a frame that announced itself). The
-    // event bridge opens from Activity and the provider shortcut opens Workbench.
+    // event bridge opens from Activity and the system drawer's provider
+    // shortcut opens Workbench.
     for (const frame of FRAMES) {
       if (frame.key === 'eventBridge') {
         await harness.run(`document.querySelector('[data-view="${frame.view}"]').click()`);
@@ -85,7 +86,7 @@ async function main() {
         await harness.nativeClick('#openSystem');
         await harness.nativeClick('#configureProviders');
         assert.equal(await harness.run("location.hash"), '#work');
-        assert.equal(await harness.run("document.getElementById('workProviders').getClientRects().length > 0"), true);
+        assert.equal(await harness.run("document.getElementById('workFrame').getClientRects().length > 0"), true);
       }
       await harness.waitFor(
         async () => {
@@ -141,7 +142,7 @@ async function main() {
 
     assert.equal(harness.browser.exceptions.length, 0, `no uncaught product JavaScript exceptions: ${JSON.stringify(harness.browser.exceptions)}`);
 
-    console.log('parallel-nav-theme-test PASS (Start Work navigation, visible provider shortcut, theme persists and reaches ready frames)');
+    console.log('parallel-nav-theme-test PASS (Start Work navigation, visible Workbench frame after the drawer provider shortcut, theme persists and reaches ready frames)');
   } finally {
     await harness.cleanup();
   }

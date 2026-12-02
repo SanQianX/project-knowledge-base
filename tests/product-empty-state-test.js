@@ -6,7 +6,7 @@
 //   导入第一个项目」。新首页该态依赖 /api/engine/overview 成功，因此本
 //   测试实例接入真实 vendored 知识引擎（无项目、零数据），失败注入仍只
 //   针对 /api/projects/projection 的首次读取（HTTP 503）。
-// - 空知识库仍可打开「开始工作」和模型供应商管理。
+// - 空知识库仍可打开「开始工作」，模型供应商管理从系统抽屉进入。
 // - 检索页空态：#searchEmpty 已删除，检索页空态是 #searchContent 的
 //   「输入关键词…」引导文案。
 // - 记忆页空态：记忆库列表为空时显示「没有匹配的记忆。」（引擎可用、
@@ -142,11 +142,17 @@ async function main() {
     assert.equal(await run("document.getElementById('view-work').getClientRects().length"), 0, 'the inactive work view is hidden');
     await run("location.hash = '#work'");
     await waitFor(
-      () => run("location.hash === '#work' && document.getElementById('workProviders').getClientRects().length > 0"),
-      'Start Work offers provider management with no project',
+      () => run("location.hash === '#work' && document.getElementById('workFrame').getClientRects().length > 0"),
+      'Start Work shows the Workbench frame with no project',
       10000,
     );
     assert.match(await run("document.getElementById('workFrame').getAttribute('src')"), /\/modules\/terminal\/agent-terminal\//);
+    // 模型供应商管理在页内没有第二个按钮：工作台模型菜单和系统抽屉是仅有的入口，没有项目时也一样。
+    // Provider management has no second button on the page: the Workbench model menu and the system drawer are
+    // the only entries, with no project as well.
+    assert.equal(await run("document.getElementById('workProviders') === null"), true, 'Start Work carries no provider management button of its own');
+    assert.equal(await run("document.getElementById('configureProviders') !== null"), true, 'the system drawer keeps its provider management entry');
+    assert.equal(await run("document.getElementById('workFrame').getBoundingClientRect().top"), await run("document.getElementById('view-work').getBoundingClientRect().top"), 'the Workbench frame starts at the top of its view without an empty toolbar strip');
     await browser.screenshot(path.join(evidenceDir, 'empty-state-nav-contract.png'));
 
     // NAV-003 expected 1 (search): the search page shows its real empty
