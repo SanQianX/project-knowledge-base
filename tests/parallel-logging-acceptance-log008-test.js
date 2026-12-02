@@ -126,12 +126,26 @@ async function main() {
     const downloadDir = path.join(ARTIFACTS, 'downloads');
     fs.mkdirSync(downloadDir, { recursive: true });
     await browser.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir });
+    // While the page is open the browser also fetches its own components in
+    // the background (a built-in model, delivered as a signed CRX package), and
+    // with downloads allowed they land in this directory a few seconds after
+    // launch. They are not downloads of the page, so a file that carries the
+    // CRX signature is left out of the count; the assertion below is unchanged.
+    const isBrowserComponent = file => {
+      let handle;
+      try {
+        handle = fs.openSync(file, 'r');
+        const head = Buffer.alloc(4);
+        return fs.readSync(handle, head, 0, 4, 0) === 4 && head.toString('latin1') === 'Cr24';
+      } catch { return false; } finally { if (handle !== undefined) fs.closeSync(handle); }
+    };
+    const pageDownloads = () => fs.readdirSync(downloadDir).filter(name => !isBrowserComponent(path.join(downloadDir, name))).length;
     const exportsPath = path.join(fixture.dataDir, 'cache', 'exports');
     const exportsWasDirectory = fs.existsSync(exportsPath) && fs.statSync(exportsPath).isDirectory();
     if (exportsWasDirectory) fs.rmSync(exportsPath, { recursive: true, force: true });
     fs.mkdirSync(path.dirname(exportsPath), { recursive: true });
     fs.writeFileSync(exportsPath, 'blocked by LOG-008 driver');
-    const downloadsBefore = fs.readdirSync(downloadDir).length;
+    const downloadsBefore = pageDownloads();
 
     await runExpr(`document.getElementById('logsSearch').value = ''`);
     await click('#exportLogs');
@@ -140,7 +154,7 @@ async function main() {
       return !dom.toastHidden && dom.toastText.includes('诊断导出失败');
     }, 'export failure toast appears', 8000);
     await new Promise(resolve => setTimeout(resolve, 1500));
-    const downloadsAfter = fs.readdirSync(downloadDir).length;
+    const downloadsAfter = pageDownloads();
     const domExportFail = JSON.parse(await readDom());
     const exportProxyEntry = proxy.state.requests.filter(r => r.pathname === '/api/logs/export').slice(-1)[0] || null;
     evidence.phases.exportFailure = {
